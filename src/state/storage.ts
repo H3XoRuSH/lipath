@@ -1,0 +1,102 @@
+import { DIFFICULTIES, type Difficulty } from '../engine/catalog';
+import { compareLotPaths, type LotPath } from '../engine/solver';
+
+export interface BlockProgress {
+  foundPaths: LotPath[];
+  mistakes: number;
+  cleared: boolean;
+}
+
+export interface DailyProgress {
+  dateKey: string;
+  activeDifficulty: Difficulty;
+  blocks: Record<Difficulty, BlockProgress>;
+}
+
+const STORAGE_PREFIX = 'lipath:daily:v3:';
+
+export function createEmptyDailyProgress(dateKey: string): DailyProgress {
+  return {
+    dateKey,
+    activeDifficulty: 'normal',
+    blocks: {
+      normal: { foundPaths: [], mistakes: 0, cleared: false },
+      expert: { foundPaths: [], mistakes: 0, cleared: false },
+    },
+  };
+}
+
+function isValidLotPath(value: unknown): value is LotPath {
+  return (
+    Array.isArray(value) &&
+    value.length === 4 &&
+    value.every((n) => typeof n === 'number' && n >= 1 && n <= 9)
+  );
+}
+
+function sanitizeBlockProgress(raw: unknown): BlockProgress {
+  if (!raw || typeof raw !== 'object') {
+    return { foundPaths: [], mistakes: 0, cleared: false };
+  }
+  const obj = raw as Record<string, unknown>;
+  const foundPaths = Array.isArray(obj.foundPaths)
+    ? obj.foundPaths.filter(isValidLotPath).sort(compareLotPaths)
+    : [];
+  const mistakes =
+    typeof obj.mistakes === 'number' && Number.isFinite(obj.mistakes) && obj.mistakes >= 0
+      ? Math.floor(obj.mistakes)
+      : 0;
+  const cleared = Boolean(obj.cleared);
+  return { foundPaths, mistakes, cleared };
+}
+
+export function isDailyComplete(progress: DailyProgress): boolean {
+  return DIFFICULTIES.every((d) => progress.blocks[d].cleared);
+}
+
+export function loadDailyProgress(dateKey: string): DailyProgress {
+  if (typeof window === 'undefined') {
+    return createEmptyDailyProgress(dateKey);
+  }
+  try {
+    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${dateKey}`);
+    if (!raw) return createEmptyDailyProgress(dateKey);
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const rawBlocks = (parsed.blocks ?? {}) as Record<string, unknown>;
+
+    const base: DailyProgress = {
+      dateKey,
+      activeDifficulty: 'normal',
+      blocks: {
+        normal: sanitizeBlockProgress(rawBlocks.normal),
+        expert: sanitizeBlockProgress(rawBlocks.expert),
+      },
+    };
+
+    const savedActive = parsed.activeDifficulty;
+    if (
+      typeof savedActive === 'string' &&
+      (DIFFICULTIES as readonly string[]).includes(savedActive)
+    ) {
+      base.activeDifficulty = savedActive as Difficulty;
+    } else if (base.blocks.normal.cleared && !base.blocks.expert.cleared) {
+      base.activeDifficulty = 'expert';
+    }
+
+    return base;
+  } catch {
+    return createEmptyDailyProgress(dateKey);
+  }
+}
+
+export function saveDailyProgress(progress: DailyProgress): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      `${STORAGE_PREFIX}${progress.dateKey}`,
+      JSON.stringify(progress),
+    );
+  } catch {
+    // Storage quota or private browsing mode — fail silently.
+  }
+}

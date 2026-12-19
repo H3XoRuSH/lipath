@@ -1,0 +1,118 @@
+@font-face {
+  font-family: 'Machine Gunk';
+  src: url('../assets/fonts/machine-gunk.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Printed neighborhood puzzle palette */
+  --bg-canvas: #e9eeed;
+  --bg-canvas-hi: #f2f5f3;
+  --bg-canvas-lo: #e0e7e5;
+
+  --surface-clay: #fafbf9;
+  --surface-clay-hover: #ffffff;
+  --surface-clay-pressed: #ebf0ee;
+  --surface-tray: #d6dfdd;
+  --surface-tray-deep: #cbd6d3;
+  --surface-dark: #202c30;
+  --surface-dark-hi: #34454c;
+
+  /* Ink & contrast-safe neutrals */
+  --ink-primary: #202c30;
+  --ink-secondary: #42545a;
+  --ink-muted: #495c60;
+  --ink-on-dark: #fafbf9;
+  --border-subtle: #b9c7c4;
+
+  /* House Wall Triad (brick red / painted blue / ochre gold — luminance-separated) */
+  --wall-red: #a33339;
+  --wall-red-shade: #7c242a;
+  --wall-red-hi: #cf5e60;
+  --wall-red-trim: #651c22;
+
+  --wall-blue: #2d5f99;
+  --wall-blue-shade: #214773;
+  --wall-blue-hi: #5b8bc0;
+  --wall-blue-trim: #19375a;
+
+  --wall-gold: #d4a22a;
+  --wall-gold-shade: #a87918;
+  --wall-gold-hi: #edd06d;
+  --wall-gold-trim: #825c12;
+
+  /* Shared house illustration tokens */
+  --roof-main: #29363b;
+  --roof-secondary: #3b494f;
+  --roof-hi: #57686d;
+  --window-frame: #f4f4ef;
+  --window-glass: #243137;
+  --window-sill: #dce2de;
+
+  /* Semantic accents */
+  --accent-primary: #263d53;
+  --accent-primary-dark: #192d3d;
+  --accent-primary-soft: #e4ebf1;
+  --accent-reachable: #526b83;
+
+  --accent-success: #2e6848;
+  --accent-success-soft: #e0efe5;
+
+  --accent-warning: #805619;
+  --accent-warning-soft: #f4e9d2;
+
+  --accent-danger: #a3333e;
+  --accent-danger-soft: #f8e3e5;
+
+  /* Sculpted porcelain elevation shadows */
+  --shadow-clay-card:
+    0 14px 28px -12px rgba(37, 58, 66, 0.16),
+    0 4px 10px -3px rgba(37, 58, 66, 0.08),
+    inset 0 2px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 4px rgba(37, 58, 66, 0.08);
+
+  --shadow-clay-tile:
+    0 8px 16px -8px rgba(37, 58, 66, 0.2),
+    0 2px 5px -1px rgba(37, 58, 66, 0.1),
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 5px rgba(37, 58, 66, 0.1);
+
+  --shadow-clay-tile-hover:
+    0 12px 22px -9px rgba(37, 58, 66, 0.24),
+    0 4px 8px -2px rgba(37, 58, 66, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 4px rgba(37, 58, 66, 0.08);
+
+  --shadow-clay-tile-selected:
+    0 4px 10px -4px rgba(38, 61, 83, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(38, 61, 83, 0.14);
+
+  --shadow-tray-recess:
+    inset 0 3px 8px rgba(37, 58, 66, 0.12),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --shadow-btn-primary:
+    0 10px 20px -8px rgba(25, 45, 61, 0.45),
+    0 3px 6px -2px rgba(37, 58, 66, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 3px rgba(25, 45, 61, 0.25);
+
+  /* Radii */
+  --radius-tray: 28px;
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-display: 'Machine Gunk', 'Anuphan', system-ui, sans-serif;
+  --font-sans: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
