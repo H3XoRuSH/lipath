@@ -7,6 +7,7 @@ import {
   canonicalizeLots,
   findAllValidPaths,
   hasUnextendableThreeHouseSequence,
+  inspectSelection,
   maxPathsPerEndpointPair,
   pathKey,
   validateSubmission,
@@ -102,6 +103,19 @@ describe('Validation algorithm and feedback messages', () => {
     });
   });
 
+  it('tracks partial selections and flags invalid steps before submission', () => {
+    expect(inspectSelection(sampleBlock, [1])).toEqual({ status: 'valid', steps: [] });
+    expect(inspectSelection(sampleBlock, [1, 2, 3])).toEqual({
+      status: 'valid', steps: ['Wall', 'Roof'],
+    });
+    expect(inspectSelection(sampleBlock, [1, 2, 5])).toMatchObject({
+      status: 'invalid', failedStep: 2, message: 'Step 2 changes Wall again',
+    });
+    expect(inspectSelection(sampleBlock, [1, 4])).toMatchObject({
+      status: 'invalid', failedStep: 1, message: 'Step 1 changes 2 features',
+    });
+  });
+
   it('canonicalizes higher-start paths by reversing', () => {
     expect(canonicalizeLots([6, 3, 2, 1])).toEqual([1, 2, 3, 6]);
     expect(pathKey(canonicalizeLots([6, 3, 2, 1]))).toBe('1-2-3-6');
@@ -109,7 +123,7 @@ describe('Validation algorithm and feedback messages', () => {
 });
 
 describe('Block generator constraints', () => {
-  it('generates deterministic Normal and Expert sets with strictly orthogonal paths', () => {
+  it('generates deterministic Easy and Expert sets with strictly orthogonal paths', () => {
     const setA = generateDailySet('2026-12-19');
     const setB = generateDailySet('2026-12-19');
     expect(setA).toEqual(setB);
@@ -173,7 +187,7 @@ describe('Spoiler-free share summary', () => {
 
     const text = buildShareText(progress);
     expect(text).toContain('2026-12-19');
-    expect(text).toContain('Normal');
+    expect(text).toContain('Easy');
     expect(text).toContain('Expert');
     expect(text).toContain('Clean');
     expect(text).toContain('2 mistakes');

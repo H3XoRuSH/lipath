@@ -47,8 +47,12 @@ export function HowToPlayDialog({ open, onClose }: HowToPlayDialogProps) {
           <strong>Roof</strong>, and <strong>Window</strong> once each.
         </li>
         <li>
-          <strong>Normal</strong> shows the path count. <strong>Expert</strong> hides
-          it - press <strong>Clear</strong> when none remain <em>(may be 0)</em>.
+          <strong>Easy</strong> tracks changes as you play. Find all 2 to 4 paths.
+          You can trace a path in either direction. It counts once.
+        </li>
+        <li>
+          <strong>Expert</strong> hides the count. Press <strong>Clear</strong> when
+          none remain <em>(may be 0)</em>.
         </li>
       </ol>
 

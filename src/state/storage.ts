@@ -1,5 +1,6 @@
 import { DIFFICULTIES, type Difficulty } from '../engine/catalog';
-import { compareLotPaths, type LotPath } from '../engine/solver';
+import { generateBlock } from '../engine/generator';
+import { compareLotPaths, pathKey, type LotPath } from '../engine/solver';
 
 export interface BlockProgress {
   foundPaths: LotPath[];
@@ -72,6 +73,15 @@ export function loadDailyProgress(dateKey: string): DailyProgress {
         expert: sanitizeBlockProgress(rawBlocks.expert),
       },
     };
+
+    // Easy retains the old Normal storage key, but the daily layout may have changed.
+    const easy = base.blocks.normal;
+    if (easy.foundPaths.length || easy.cleared) {
+      const { validPaths } = generateBlock(dateKey, 'normal');
+      const found = new Set(easy.foundPaths.map(pathKey));
+      easy.foundPaths = validPaths.filter(({ key }) => found.has(key)).map(({ lots }) => lots);
+      easy.cleared = easy.foundPaths.length === validPaths.length;
+    }
 
     const savedActive = parsed.activeDifficulty;
     if (

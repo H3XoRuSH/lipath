@@ -20,13 +20,15 @@ Each calendar day in `Asia/Manila` (PHT, UTC+8) generates two blocks determinist
 
 | Mode | Valid paths | Path count | Completion rule | Dead-end trap |
 | --- | --- | --- | --- | --- |
-| Normal | 2-4 (max 2 per endpoint pair) | Shown (`found/total`) | Auto-clears on last path | Optional |
+| Easy | 2-4 (max 2 per endpoint pair) | Shown (`found/total`) | Auto-clears on last path | Optional |
 | Expert | 4-6 (max 2 per endpoint pair), or 0 (5% chance) | Hidden | Manual via `Clear` | Required unextendable 3-house chain |
 
 > [!NOTE]
 > Pressing `Clear` in Expert while valid paths remain records a mistake and displays `Paths remaining`. Daily progress saves under `lipath:daily:v3:<YYYY-MM-DD>` in `localStorage` ([src/state/storage.ts](src/state/storage.ts)). Completing both blocks unlocks a spoiler-free share summary ([src/state/share.ts](src/state/share.ts)) without path counts or timers.
 
 ## Controls
+
+Easy checks each step as you play and marks the features already changed. Only submitting an invalid path counts as a mistake.
 
 Tap or drag across 4 adjacent houses, then press `Check path`. Dragging backward onto the previous house unselects the last step, and tapping an earlier house trims the selection to that lot.
 

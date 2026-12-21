@@ -209,14 +209,12 @@ export function hasUnextendableThreeHouseSequence(
   return false;
 }
 
-/**
- * Validates a 4-house submission following the Lipath specification rules.
- */
-export function validateSubmission(
+/** Shared by live Easy feedback and the final four-house check. */
+export function inspectSelection(
   houses: readonly LotHouse[],
-  selectedLots: LotPath,
-  foundPathKeys: ReadonlySet<string>,
-): ValidationResult {
+  selectedLots: readonly number[],
+): Extract<ValidationResult, { status: 'invalid' }> | { status: 'valid'; steps: FeatureKey[] } {
+  if (selectedLots.length > 4) throw new Error('Select at most four houses');
   const byLot = new Map<number, LotHouse>(houses.map((h) => [h.lot, h]));
   const seq = selectedLots.map((lot) => {
     const house = byLot.get(lot);
@@ -229,7 +227,7 @@ export function validateSubmission(
   const used = new Set<FeatureKey>();
   const steps: FeatureKey[] = [];
 
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < seq.length - 1; i += 1) {
     const stepNum = (i + 1) as 1 | 2 | 3;
 
     if (!areLotsAdjacent(seq[i].lot, seq[i + 1].lot)) {
@@ -263,6 +261,17 @@ export function validateSubmission(
     steps.push(feature);
   }
 
+  return { status: 'valid', steps };
+}
+
+export function validateSubmission(
+  houses: readonly LotHouse[],
+  selectedLots: LotPath,
+  foundPathKeys: ReadonlySet<string>,
+): ValidationResult {
+  const inspection = inspectSelection(houses, selectedLots);
+  if (inspection.status === 'invalid') return inspection;
+  const { steps } = inspection;
   const reversed = selectedLots[0] > selectedLots[3];
   const canonicalLots = canonicalizeLots(selectedLots);
   const key = pathKey(canonicalLots);

@@ -22,7 +22,7 @@ export const FEATURE_KEYS: readonly FeatureKey[] = ['Wall', 'Roof', 'Window'];
 export const DIFFICULTIES: readonly Difficulty[] = ['normal', 'expert'];
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  normal: 'Normal',
+  normal: 'Easy',
   expert: 'Expert',
 };
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
+  FEATURE_KEYS,
   type Difficulty,
 } from './engine/catalog';
 import { generateDailySet } from './engine/generator';
@@ -9,6 +10,7 @@ import { formatPuzzleDate, getManilaDateKey } from './engine/prng';
 import {
   areLotsAdjacent,
   compareLotPaths,
+  inspectSelection,
   pathKey,
   validateSubmission,
   type LotPath,
@@ -219,7 +221,7 @@ export function App() {
         showFeedback(
           {
             tone: 'solved',
-            message: `${result.submittedFeatures.join(' → ')} · Normal cleared!`,
+            message: `${result.submittedFeatures.join(' → ')} · Easy cleared!`,
           },
           true,
         );
@@ -272,6 +274,7 @@ export function App() {
   const handleDragStartLot = useCallback(
     (lot: number): DragStartOutcome => {
       if (activeProgress.cleared) return 'ignored';
+      if (activeDifficulty === 'normal') clearFeedback();
       setPreviewLots(null);
 
       let base = selectedLotsRef.current;
@@ -303,7 +306,7 @@ export function App() {
       setSelectionSync(next);
       return 'selected';
     },
-    [activeProgress.cleared, cancelPendingClear, setSelectionSync],
+    [activeDifficulty, activeProgress.cleared, cancelPendingClear, clearFeedback, setSelectionSync],
   );
 
   const handleDragEnterLot = useCallback(
@@ -487,7 +490,17 @@ export function App() {
 
   const otherDifficulty: Difficulty =
     activeDifficulty === 'normal' ? 'expert' : 'normal';
-  const isNormalMode = activeDifficulty === 'normal';
+  const isEasyMode = activeDifficulty === 'normal';
+  const selection = isEasyMode && selectedLots.length > 0 && !feedback
+    ? inspectSelection(activeBlock.houses, selectedLots)
+    : null;
+  const canExtend = (chain: readonly number[]) =>
+    activeBlock.validPaths.some(({ lots }) =>
+      chain.every((lot, i) => lot === lots[i]) ||
+      chain.every((lot, i) => lot === lots[3 - i]),
+    );
+  const needsReverse = selection?.status === 'valid' && selectedLots.length === 3 &&
+    !canExtend(selectedLots) && canExtend([...selectedLots].reverse());
   const foundCount = activeProgress.foundPaths.length;
   const totalPaths = activeBlock.validPaths.length;
   const displayedFeedback: FeedbackState | null =
@@ -566,10 +579,29 @@ export function App() {
             >
               {displayedFeedback.message}
             </span>
+          ) : selection?.status === 'invalid' ? (
+            <span className="feedback-pill feedback-pill--error">{selection.message}</span>
+          ) : needsReverse ? (
+            <span className="feedback-pill feedback-pill--info">
+              Trace these 3 houses in reverse to continue
+            </span>
+          ) : selection ? (
+            <div className="feature-tracker">
+              {FEATURE_KEYS.map((feature) => {
+                const used = selection.steps.includes(feature);
+                return (
+                  <span key={feature} className={`feedback-pill feedback-pill--${used ? 'success' : 'info'}`}>
+                    <span aria-hidden="true">{used ? '✓' : '○'}</span>
+                    {feature}
+                    <span className="feature-tracker__status">{used ? ' changed' : ' remaining'}</span>
+                  </span>
+                );
+              })}
+            </div>
           ) : (
             foundCount === 0 && (
               <p className="feedback-hint">
-                Pick 4 adjacent houses, changing 1 feature per step.
+                Pick 4 adjacent houses. Change each feature once.
               </p>
             )
           )}
@@ -596,13 +628,13 @@ export function App() {
               onClick={() => setFoundDialogOpen(true)}
               disabled={foundCount === 0}
               aria-label={
-                isNormalMode
+                isEasyMode
                   ? `View ${foundCount} of ${totalPaths} found paths`
                   : `View ${foundCount} found ${foundCount === 1 ? 'path' : 'paths'}`
               }
             >
               <span className="stat-pill__value">
-                {isNormalMode ? `${foundCount}/${totalPaths}` : foundCount}
+                {isEasyMode ? `${foundCount}/${totalPaths}` : foundCount}
               </span>
               <span className="stat-pill__label">found</span>
             </button>
@@ -621,7 +653,7 @@ export function App() {
             )}
 
             {!activeProgress.cleared ? (
-              isNormalMode ? (
+              isEasyMode ? (
                 <button
                   type="button"
                   className="btn-submit"
@@ -657,7 +689,7 @@ export function App() {
                 onClick={() => handleSelectDifficulty(otherDifficulty)}
               >
                 <span>
-                  {otherDifficulty === 'expert' ? 'Try Expert' : 'Play Normal'}
+                  {otherDifficulty === 'expert' ? 'Try Expert' : 'Play Easy'}
                 </span>
                 <ArrowRightIcon className="btn-icon" />
               </button>
