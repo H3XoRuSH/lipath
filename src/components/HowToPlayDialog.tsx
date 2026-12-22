@@ -54,6 +54,10 @@ export function HowToPlayDialog({ open, onClose }: HowToPlayDialogProps) {
           <strong>Expert</strong> hides the count. Press <strong>Clear</strong> when
           none remain <em>(may be 0)</em>.
         </li>
+        <li>
+          Clear both modes each day to extend your <strong>streak</strong>.
+          A new day starts at midnight in Manila.
+        </li>
       </ol>
 
       <div className="guide-section">

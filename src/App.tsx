@@ -16,6 +16,7 @@ import {
   type LotPath,
 } from './engine/solver';
 import {
+  getDailyStreak,
   isDailyComplete,
   loadDailyProgress,
   saveDailyProgress,
@@ -26,6 +27,7 @@ import { HowToPlayDialog } from './components/HowToPlayDialog';
 import {
   ArrowRightIcon,
   CheckIcon,
+  FlameIcon,
   HelpIcon,
   ShareIcon,
   UndoIcon,
@@ -69,6 +71,28 @@ export function App() {
   const activeDifficulty = progress.activeDifficulty;
   const activeBlock = dailySet[activeDifficulty];
   const activeProgress = progress.blocks[activeDifficulty];
+  const todayComplete = isDailyComplete(progress);
+  const streak = useMemo(
+    () => getDailyStreak(dateKey, todayComplete),
+    [dateKey, todayComplete],
+  );
+  const streakState = todayComplete
+    ? 'lit'
+    : streak > 0
+      ? 'pending'
+      : 'idle';
+  const streakTitle = todayComplete
+    ? `${streak}-day streak — today cleared`
+    : streak > 0
+      ? `${streak}-day streak — clear Easy and Expert today to extend`
+      : 'Clear Easy and Expert each day to start a streak';
+  const streakAriaLabel = `${streak}-day streak${
+    todayComplete
+      ? ', cleared today'
+      : streak > 0
+        ? ', clear today to extend'
+        : ''
+  }`;
 
   const foundKeySet = useMemo(
     () => new Set(activeProgress.foundPaths.map((p) => pathKey(p))),
@@ -528,6 +552,17 @@ export function App() {
         </div>
 
         <div className="top-bar__actions">
+          <div
+            className={`streak-pill streak-pill--${streakState}`}
+            role="status"
+            aria-label={streakAriaLabel}
+            title={streakTitle}
+          >
+            <FlameIcon className="streak-pill__icon" />
+            <span className="streak-pill__value" aria-hidden="true">
+              {streak}
+            </span>
+          </div>
           <button
             type="button"
             className="icon-btn"

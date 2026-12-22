@@ -2,6 +2,30 @@ import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
+export function FlameIcon(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.1}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        className="flame-outer"
+        d="M12 3c.5 4.5 3.5 5.5 4 8 .7-1 1-2 1-3 2.5 2.2 3.5 4.5 3 7a8 8 0 0 1-16-1c0-3.5 2-6 4.5-8.5-.3 3 1 4.5 2 5C12 8.5 12.5 6 12 3Z"
+      />
+      <path
+        className="flame-inner"
+        d="M12 21a3.5 3.5 0 0 1-3.5-3.5c0-2 2-3.5 3.5-5 1.5 1.5 3.5 3 3.5 5A3.5 3.5 0 0 1 12 21Z"
+      />
+    </svg>
+  );
+}
+
 export function HelpIcon(props: IconProps) {
   return (
     <svg

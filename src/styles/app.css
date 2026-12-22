@@ -77,7 +77,6 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 0.6rem 0.75rem;
 }
 
@@ -86,6 +85,7 @@ button:disabled {
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  min-inline-size: 0;
 }
 
 .brand-title {
@@ -116,12 +116,80 @@ button:disabled {
   font-weight: 600;
   color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .top-bar__actions {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  block-size: 2.65rem;
+  padding-inline: 0.72rem 0.86rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-clay);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-clay-tile);
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms var(--ease-out-expo);
+}
+
+.streak-pill--idle .streak-pill__icon {
+  color: var(--ink-muted);
+  opacity: 0.7;
+}
+
+.streak-pill--pending {
+  border-color: rgba(212, 162, 42, 0.42);
+  color: var(--ink-primary);
+}
+
+.streak-pill--pending .streak-pill__icon {
+  color: var(--accent-warning);
+}
+
+.streak-pill--pending .flame-outer {
+  fill: rgba(212, 162, 42, 0.22);
+}
+
+.streak-pill--lit {
+  background: var(--accent-warning-soft);
+  border-color: rgba(128, 86, 25, 0.24);
+  color: var(--accent-warning);
+}
+
+.streak-pill--lit .flame-outer {
+  fill: var(--wall-gold);
+}
+
+.streak-pill--lit .flame-inner {
+  fill: var(--wall-gold-hi);
+}
+
+.streak-pill__icon {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.streak-pill__value {
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-variant-numeric: tabular-nums;
 }
 
 .icon-btn {
@@ -1160,6 +1228,11 @@ dialog.clay-dialog::backdrop {
 }
 
 @media (max-width: 440px) {
+  .streak-pill {
+    padding-inline: 0.62rem 0.74rem;
+    gap: 0.28rem;
+  }
+
   .path-chip {
     flex-direction: column;
     align-items: flex-start;

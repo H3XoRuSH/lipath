@@ -55,6 +55,33 @@ export function isDailyComplete(progress: DailyProgress): boolean {
   return DIFFICULTIES.every((d) => progress.blocks[d].cleared);
 }
 
+export function getDailyStreak(dateKey: string, todayComplete: boolean): number {
+  let streak = todayComplete ? 1 : 0;
+  if (typeof window === 'undefined') return streak;
+
+  // Work with calendar dates in UTC to avoid shifting the Manila date keys.
+  const date = new Date(`${dateKey}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return streak;
+  try {
+    while (true) {
+      date.setUTCDate(date.getUTCDate() - 1);
+      const previousKey = date.toISOString().slice(0, 10);
+      const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${previousKey}`);
+      if (!raw) break;
+
+      // Historical clears reflect the puzzle as played on that day.
+      const saved = JSON.parse(raw);
+      if (!DIFFICULTIES.every((d) => saved?.blocks?.[d]?.cleared === true)) break;
+
+      streak += 1;
+    }
+  } catch {
+    // Unavailable storage or a damaged record ends the known streak.
+  }
+
+  return streak;
+}
+
 export function loadDailyProgress(dateKey: string): DailyProgress {
   if (typeof window === 'undefined') {
     return createEmptyDailyProgress(dateKey);
