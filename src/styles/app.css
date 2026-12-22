@@ -66,11 +66,51 @@ button:disabled {
   margin-inline: auto;
   padding-inline: min(1.5rem, max(0.75rem, 3.5vw));
   padding-block: max(0.75rem, env(safe-area-inset-top))
-    max(1rem, env(safe-area-inset-bottom));
+    max(0.75rem, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: clamp(0.55rem, 1.8dvh, 0.95rem);
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bygab-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.bygab-link:hover,
+.bygab-link:focus-visible {
+  color: var(--ink-primary);
+}
+
+.bygab-link:focus-visible {
+  outline: 2.5px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+.bygab-mark {
+  display: block;
+  block-size: 0.95rem;
+  inline-size: auto;
+  fill: currentColor;
+  transform: translateY(1px);
+}
+
+.bygab-period {
+  fill: var(--wall-blue);
 }
 
 .top-bar {
